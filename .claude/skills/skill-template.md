@@ -44,19 +44,34 @@ paths:
 shell: bash
 ---
 ```
-- **name**: define el nombre visible o comando.
-- **description**: describe el skill y su caso de uso.
-- **when_to_use**: agrega más contexto de activación.
-- **argument-hint**: muestra ayuda en autocompletado.
-- **arguments**: define argumentos posicionales con nombre.
-- **disable-model-invocation**: true: evita que Claude lo active por sí mismo.
-- **user-invocable**: false: lo oculta del menú /.
-- **allowed-tools**: preautoriza herramientas mientras el skill está activo.
-- **model y effort**: alteran el modelo y el nivel de esfuerzo en ese turno.
-- **context**: fork: lo ejecuta en un subagente aislado.
-- **agent**: elige qué subagente usar.
-- **paths**: limita la activación automática a ciertos archivos.
-- **shell**: define si las inyecciones ! usan bash o powershell.
+- **name**: Nombre del skill. Si se omite, usa el nombre de la carpeta. Solo letras minúsculas, números y guiones (máx 64 chars).
+- **description**: Qué hace el skill y cuándo usarlo. Claude lo usa para decidir cuándo aplicarlo. El texto combinado de `description` + `when_to_use` se trunca a 1,536 caracteres.
+- **when_to_use**: Contexto adicional de cuándo Claude debería invocarlo (frases, ejemplos de peticiones). Se añade al `description`.
+- **argument-hint**: Hint que se muestra en autocompletado. Ej: `[issue-number]` o `[filename]` `[format]`.
+- **arguments**: Argumentos posicionales nombrados para sustitución `$nombre`. Lista YAML o string separado por espacios.
+- **disable-model-invocation**: `true` = solo tú puedes invocar el skill (Claude no lo ejecuta automáticamente). Para `/deploy`, `/commit`, etc.
+- **user-invocable**: `false` = solo Claude puede invocarlo. Para conocimiento de fondo que no tiene sentido como comando
+- **allowed-tools**: Herramientas que Claude puede usar sin pedir permiso cuando el skill está activo. Ej: `Bash(git add *) Bash(git commit *)`.
+- **model**: Modelo a usar cuando el skill está activo. Ej: `opus`,` sonnet`. `inherit` mantiene el actual.
+- **effort**: Nivel de esfuerzo: `low`, `medium`, `high`, `xhigh`, `max`.
+- **context**: fork = ejecutar en un subagente aislado con su propio contexto.
+- **agent**: Qué tipo de subagente usar cuando `context: fork`. Puede ser built-in (`Explore, Plan`) o un custom de `.claude/agents/`.
+- **paths**: Patrones glob que limitan cuándo se activa automáticamente. Ej: `"src/**/*.ts"`. Solo carga el skill cuando Claude trabaja con archivos que coincidan.
+- **shell**: Shell para comandos inline: `bash` (default) o `powershell`.
+
+
+##### Variables de Sustitución Disponibles
+Dentro del contenido del skill puedes usar:
+
+| Variable | Qué contiene |
+|----------|----------|
+| `$ARGUMENTS` | Todo lo que el usuario escribió después del /nombre |
+| `$ARGUMENTS[0]`, `$0` | Primer argumento |
+| `$ARGUMENTS[1]`, `$1` | Segundo argumento |
+| `$nombre` | Argumento nombrado (declarado en `arguments`) |
+| `${CLAUDE_SESSION_ID}` | ID de la sesión actual |
+| `${CLAUDE_EFFORT}` | Nivel de esfuerzo activo |
+| `${CLAUDE_SKILL_DIR}` | Directorio donde vive el SKILL.md |
 
 
 ### 3.- Plantilla base
